@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Vadam - Incoming Call</title>
+    <style>
+        /* CSS STYLES INSIDE */
+        body { margin: 0; padding: 0; font-family: sans-serif; background: #000; color: white; overflow: hidden; height: 100vh; }
+        .hidden { display: none !important; }
+        
+        /* Start Screen */
+        #start-screen { display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100vh; background: #111; text-align: center; }
+        #start-screen h1 { margin: 0 0 10px; color: #FFD700; }
+        #start-screen button { padding: 15px 40px; font-size: 18px; background: #25D366; border: none; color: white; border-radius: 50px; cursor: pointer; font-weight: bold; margin-top: 20px; }
+
+        /* Call Screen */
+        .call-ui { height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 40px 20px; box-sizing: border-box; background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.9)), url('https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Jallikattu.jpg/640px-Jallikattu.jpg') no-repeat center center/cover; }
+        
+        .caller-info { text-align: center; margin-top: 60px; }
+        /* Using a placeholder image of a man for Vimal */
+        .caller-img { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 3px solid rgba(255,255,255,0.3); background: gray; }
+        .caller-img.small { width: 80px; height: 80px; }
+        h2 { font-size: 32px; margin: 15px 0 5px; font-weight: normal; }
+        p { font-size: 18px; color: rgba(255,255,255,0.7); margin: 0; }
+
+        /* Buttons */
+        .call-actions { display: flex; justify-content: space-between; padding: 0 40px 60px; }
+        .call-actions.center { justify-content: center; }
+        .btn-group { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+        .btn { width: 70px; height: 70px; border-radius: 50%; border: none; display: flex; justify-content: center; align-items: center; cursor: pointer; color: white; font-size: 14px; }
+        .decline { background: #FF3B30; }
+        .accept { background: #34C759; animation: pulse 1.5s infinite; }
+        
+        /* End Screen */
+        #end-screen { display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100vh; background: #000; text-align: center; padding: 20px; }
+        .cta-btn { background: #E50914; color: white; padding: 15px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; margin-top: 20px; }
+
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(52, 199, 89, 0.7); } 70% { box-shadow: 0 0 0 20px rgba(52, 199, 89, 0); } 100% { box-shadow: 0 0 0 0 rgba(52, 199, 89, 0); } }
+    </style>
+</head>
+<body>
+
+    <div id="start-screen">
+        <h1>Vadam Movie</h1>
+        <p>You have a missed call from Vimal...</p>
+        <button onclick="startCall()">OPEN</button>
+    </div>
+
+    <div id="call-screen" class="hidden">
+        <div class="call-ui">
+            <div class="caller-info">
+                <img src="https://via.placeholder.com/150/gray/white?text=Vimal" class="caller-img">
+                <h2>Vimal</h2>
+                <p>Mobile...</p>
+            </div>
+            <div class="call-actions">
+                <div class="btn-group">
+                    <button class="btn decline" onclick="endCall()">X</button>
+                    <span>Decline</span>
+                </div>
+                <div class="btn-group">
+                    <button class="btn accept" onclick="pickUp()">📞</button>
+                    <span>Accept</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="incall-screen" class="hidden">
+        <div class="call-ui">
+            <div class="caller-info">
+                <img src="https://via.placeholder.com/150/gray/white?text=Vimal" class="caller-img small">
+                <h2>Vimal</h2>
+                <p id="timer">00:00</p>
+            </div>
+            <div class="call-actions center">
+                <button class="btn decline" style="width: 80px; height: 80px;" onclick="endCall()">End</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="end-screen" class="hidden">
+        <h1>The Vadam is waiting!</h1>
+        <p>Don't miss the FDFS.</p>
+       <a href="https://in.bookmyshow.com/explore/movies" target="_blank" class="cta-btn">BOOK TICKETS</a>
+        <button onclick="location.reload()" style="background:none; border:none; color:#aaa; margin-top:20px; cursor:pointer;">Replay Call</button>
+    </div>
+
+    <script>
+        // JAVASCRIPT LOGIC
+        let timerInterval;
+
+        function startCall() {
+            // Hide Start, Show Call Screen
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('call-screen').classList.remove('hidden');
+            
+            // Try to vibrate (works on Android only)
+            if (navigator.vibrate) navigator.vibrate([500, 200, 500]);
+        }
+
+        function pickUp() {
+            // Hide Call, Show In-Call Screen
+            document.getElementById('call-screen').classList.add('hidden');
+            document.getElementById('incall-screen').classList.remove('hidden');
+
+            // Start Timer
+            let seconds = 0;
+            timerInterval = setInterval(() => {
+                seconds++;
+                let min = Math.floor(seconds / 60).toString().padStart(2, '0');
+                let sec = (seconds % 60).toString().padStart(2, '0');
+                document.getElementById('timer').innerText = `${min}:${sec}`;
+            }, 1000);
+        }
+
+        function endCall() {
+            clearInterval(timerInterval);
+            document.getElementById('call-screen').classList.add('hidden');
+            document.getElementById('incall-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.remove('hidden');
+        }
+    </script>
+
+</body>
+</html>
